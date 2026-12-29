@@ -1,0 +1,41 @@
+{
+  "host": "0.0.0.0",
+  "port": 8080,
+  "display_timezone": "local",
+  "display_mode": "auto",
+  "sync_interval_minutes": 10,
+  "window_days_back": 45,
+  "window_days_forward": 185,
+  "sources": [
+    {
+      "id": "personal-ics",
+      "name": "Personal",
+      "type": "ics",
+      "color": "#4f8cff",
+      "enabled": true,
+      "url": "https://calendar.google.com/calendar/ical/your_calendar_id/public/basic.ics"
+    },
+    {
+      "id": "work-google",
+      "name": "Work (Google)",
+      "type": "google",
+      "color": "#34a853",
+      "enabled": false,
+      "calendar_id": "primary",
+      "client_id": "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
+      "client_secret": "YOUR_GOOGLE_CLIENT_SECRET",
+      "refresh_token": "PASTE_REFRESH_TOKEN_AFTER_SETUP"
+    },
+    {
+      "id": "work-outlook",
+      "name": "Work (Outlook)",
+      "type": "outlook",
+      "color": "#7c5cff",
+      "enabled": false,
+      "calendar_id": "primary",
+      "client_id": "YOUR_AZURE_APP_CLIENT_ID",
+      "tenant": "common",
+      "refresh_token": "PASTE_REFRESH_TOKEN_AFTER_SETUP"
+    }
+  ]
+}

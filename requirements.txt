@@ -1,0 +1,5 @@
+# No required third-party dependencies.
+# The app uses Python stdlib only.
+#
+# Optional (recommended for robust ICS recurrence expansion):
+# python-dateutil>=2.9

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Calendar</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="topbar">
+      <div class="month-label" id="monthLabel">—</div>
+      <div class="status-line" id="statusLine"></div>
+    </header>
+
+    <section class="calendar-panel">
+      <div class="weekday-row">
+        <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+      </div>
+      <div class="calendar-grid" id="calendarGrid" aria-label="Month calendar"></div>
+    </section>
+
+    <section class="agenda-panel">
+      <div class="agenda-header">
+        <div class="agenda-title-wrap">
+          <div class="agenda-title" id="agendaTitle">Today</div>
+          <div class="agenda-sub" id="agendaSub">—</div>
+        </div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <div class="agenda-list" id="agendaList">
+        <div class="agenda-list-inner">
+          <div class="empty">No events today</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>
