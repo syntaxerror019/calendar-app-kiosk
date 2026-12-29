@@ -11,7 +11,7 @@ from urllib.parse import parse_qs, urlparse
 from zoneinfo import ZoneInfo
 
 from .db import Database
-from .util import get_display_tz, month_bounds, month_grid_bounds, parse_date_ymd, range_bounds_local, local_date_str, parse_iso_dt
+from .util import category_color, get_display_tz, month_bounds, month_grid_bounds, parse_date_ymd, range_bounds_local, local_date_str, parse_iso_dt
 
 
 class CalendarHTTPServer(ThreadingHTTPServer):
@@ -176,6 +176,8 @@ class Handler(BaseHTTPRequestHandler):
                         "source_id": event_obj["source_id"],
                         "source_name": event_obj["source_name"],
                         "color": event_obj["color"],
+                        "categories": event_obj["categories"],
+                        "category_color": event_obj["category_color"],
                         "location": event_obj.get("location"),
                         "status": event_obj.get("status"),
                     })
@@ -272,6 +274,10 @@ class Handler(BaseHTTPRequestHandler):
             "original_tz": row.get("original_tz"),
             "status": row.get("status"),
             "url": row.get("url"),
+            "categories": [c.strip() for c in (row.get("categories") or "").split(",") if c.strip()],
+            "category_color": category_color(
+                row.get("categories"), self.server.config.get("category_colors")
+            ),
         }
 
     def _event_days(self, row: dict, tz: ZoneInfo, grid_start: date, grid_end: date) -> list[str]:

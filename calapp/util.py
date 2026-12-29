@@ -46,6 +46,52 @@ def month_bounds(year: int, month: int) -> tuple[date, date]:
     return start, end
 
 
+CATEGORY_COLORS: list[tuple[str, str]] = [
+    ("purple", "#8b4fc9"),
+    ("violet", "#8b4fc9"),
+    ("lavender", "#9b6fd6"),
+    ("pink", "#d24f92"),
+    ("magenta", "#c247a6"),
+    ("red", "#c83b3b"),
+    ("orange", "#d46a24"),
+    ("yellow", "#c28d16"),
+    ("gold", "#c28d16"),
+    ("green", "#168a3d"),
+    ("teal", "#1f8a8a"),
+    ("cyan", "#238fa8"),
+    ("blue", "#1d5fd6"),
+    ("navy", "#1d5fd6"),
+    ("brown", "#8a5a32"),
+    ("grey", "#6e7785"),
+    ("gray", "#6e7785"),
+]
+FALLBACK_CATEGORY_PALETTE = ["#8b4fc9", "#d46a24", "#1f8a8a", "#c83b3b", "#c28d16", "#d24f92"]
+
+
+def category_color(names: list[str] | str | None, overrides: dict[str, str] | None = None) -> str | None:
+    """Pick a stable accent color for an ICS category (Outlook/Google color label).
+
+    Exact overrides from config win, then color words in the name, then a stable
+    hash-based palette for arbitrary custom category names.
+    """
+    if isinstance(names, str):
+        names = [n.strip() for n in names.split(",") if n.strip()]
+    if not names:
+        return None
+    overrides = overrides or {}
+    for name in names:
+        key = name.strip().lower()
+        if key in overrides:
+            return overrides[key]
+    for name in names:
+        key = name.lower()
+        for word, color in CATEGORY_COLORS:
+            if word in key:
+                return color
+    key = names[0].strip().lower()
+    return FALLBACK_CATEGORY_PALETTE[sum(key.encode("utf-8")) % len(FALLBACK_CATEGORY_PALETTE)]
+
+
 def month_grid_bounds(year: int, month: int, week_start: int = 6) -> tuple[date, date]:
     """Return (grid_start, grid_end_exclusive) covering the full month view.
     week_start: 0=Monday, 6=Sunday (Python's weekday() convention, Monday=0..Sunday=6).

@@ -345,6 +345,32 @@ def normalize_ics_text(s: str | None) -> str | None:
     return out or None
 
 
+def parse_categories(ve: dict[str, Any]) -> list[str]:
+    """Read ICS CATEGORIES (comma-separated, may appear multiple times)."""
+    out: list[str] = []
+    for prop in ve.get("CATEGORIES") or []:
+        raw = prop.get("value") or ""
+        # split on unescaped commas
+        parts, cur, escaped = [], [], False
+        for ch in raw:
+            if escaped:
+                cur.append(ch)
+                escaped = False
+            elif ch == "\\":
+                escaped = True
+            elif ch == ",":
+                parts.append("".join(cur))
+                cur = []
+            else:
+                cur.append(ch)
+        parts.append("".join(cur))
+        for p in parts:
+            name = normalize_ics_text(p)
+            if name and name not in out:
+                out.append(name)
+    return out
+
+
 # ---------------- Event expansion ----------------
 
 def expand_vevents(
@@ -544,6 +570,7 @@ def expand_override_instance(
         status=(get_prop_value(ve, "STATUS") or "CONFIRMED").strip().lower(),
         url=get_prop_value(ve, "URL"),
         updated_at=get_prop_value(ve, "LAST-MODIFIED"),
+        categories=parse_categories(ve),
         occurrence_start_override=original_start_utc,  # keep identity stable vs base occurrence
     )]
 
@@ -562,6 +589,7 @@ def make_event(
     status: str,
     url: str | None,
     updated_at: str | None,
+    categories: list[str] | None = None,
     occurrence_start_override: datetime | None = None,
 ) -> dict[str, Any]:
     occ_start = (occurrence_start_override or start_utc).replace(microsecond=0)
@@ -585,6 +613,7 @@ def make_event(
         "status": status,
         "url": url,
         "updated_at": updated_at,
+        "categories": ",".join(categories or []),
     }
 
 

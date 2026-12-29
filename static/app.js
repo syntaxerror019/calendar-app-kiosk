@@ -312,8 +312,9 @@
       const chips = events.map(ev => {
         const color = ev.color || '#4a78b8';
         const when = ev.all_day ? 'All day' : formatCompactTime(ev.start);
+        const cat = ev.category_color ? `--cat-color:${escapeHtml(ev.category_color)};` : '';
         return `
-          <div class="event-chip" style="--chip-color:${escapeHtml(color)};--chip-rgb:${hexToRgbTriplet(color)};">
+          <div class="event-chip" style="${cat}--chip-color:${escapeHtml(color)};--chip-rgb:${hexToRgbTriplet(color)};">
             <span class="event-chip-time">${escapeHtml(when)}</span><span class="event-chip-title">${escapeHtml(ev.title)}</span>
           </div>`;
       }).join('');
@@ -402,8 +403,9 @@
     const time = formatTimeRange(ev);
     const meta = ev.location ? `<div class="agenda-meta">${escapeHtml(ev.location)}</div>` : '';
     const allDayClass = ev.all_day ? 'all-day' : '';
+    const cat = ev.category_color ? `--cat-color:${escapeHtml(ev.category_color)};` : '';
     return `
-      <div class="agenda-item" style="--chip-color:${escapeHtml(color)};--chip-rgb:${hexToRgbTriplet(color)};">
+      <div class="agenda-item" style="${cat}--chip-color:${escapeHtml(color)};--chip-rgb:${hexToRgbTriplet(color)};">
         <div class="agenda-time"><span class="${allDayClass}">${escapeHtml(time)}</span></div>
         <div class="agenda-main">
           <div class="agenda-name">

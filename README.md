@@ -48,6 +48,7 @@ See `config.example.json`. Key fields:
 - `display_timezone`: `"local"` or an IANA timezone like `"America/New_York"` (set explicitly so all sources display in one consistent timezone; `"local"` uses the host machine's timezone)
 - `display_mode`: `"auto"` (dark from 7 PM to 7 AM in `display_timezone`, light otherwise), `"dark"` (always dark), or `"light"` (always light). Switches automatically on the 60-second display refresh; no buttons or interaction.
 - `oled_shift_minutes`: gently shifts the whole display by 0–2 pixels on this interval to reduce static-image burn-in on OLED screens (default `15`; set `0` to disable).
+- `category_colors`: optional map of ICS category name → hex color (e.g. `{"Kids": "#8b4fc9"}`) to control the right-edge category indicator. Without it, color words in the category name (`Purple Category`, `Red`, etc.) or a stable color per custom name are used.
 - `sync_interval_minutes`: poll interval per source
 - `sources[].timeout_seconds`: optional HTTP read timeout for ICS sources (default 45s; retries twice on timeout)
 - `window_days_back` / `window_days_forward`: how far to pull/expand events
@@ -206,6 +207,7 @@ Check `config.example.json` for the new option.
   ```
 - The app stores OAuth refresh tokens in `config.json` if you use `--write`; protect file permissions (`chmod 600 config.json`).
 - For best “it just works” on locked-down calendars, ICS is the lowest-friction option; Google/Outlook connectors are included for direct API sync.
+- Event left bar + tinted background show which **calendar source** the event came from (blue = Outlook, green = Google by default); a thin **right bar** shows the event's ICS **category/color label** when present (e.g. Outlook's "Purple Category"). Category names are read from `CATEGORIES` in the ICS feed; note that Outlook's published ICS shares category *names*, not the assigned color swatch, so color words in the name or `category_colors` in `config.json` determine the right-bar color.
 - Holiday watermark fonts in `static/fonts/` are open-source Google Fonts (SIL OFL 1.1); holiday artwork in `static/holiday-bg/` comes from Noto Emoji 2D PNGs (Apache 2.0). Both are bundled locally so the display needs no internet at render time.
 
 ## Development

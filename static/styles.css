@@ -20,10 +20,10 @@
   --chip-text: #111111;
   --chip-time: #3a6398;
   --chip-sep: rgba(40, 60, 90, 0.22);
-  --chip-alpha: 0.12;
+  --chip-alpha: 0.22;
   --agenda-time: #2a2a2a;
   --agenda-meta: #666;
-  --agenda-alpha: 0.08;
+  --agenda-alpha: 0.16;
   --legend-text: #444;
   --empty-text: #666;
   --wm-shadow: 0 1px 0 rgba(255, 255, 255, 0.55);
@@ -87,10 +87,10 @@ body[data-mode="dark"] {
   --chip-text: #f3f6fa;
   --chip-time: #8fb8ec;
   --chip-sep: rgba(190, 210, 240, 0.28);
-  --chip-alpha: 0.20;
+  --chip-alpha: 0.32;
   --agenda-time: #d5dce5;
   --agenda-meta: #a1abb7;
-  --agenda-alpha: 0.16;
+  --agenda-alpha: 0.26;
   --legend-text: #c2cad4;
   --empty-text: #9aa4b0;
   --wm-shadow: 0 1px 0 rgba(0, 0, 0, 0.55);
@@ -283,7 +283,8 @@ html, body {
   display: block;
   min-width: 0;
   padding: var(--chip-pad) calc(var(--u) * 0.35);
-  border-left: 3px solid var(--chip-color, var(--accent));
+  border-left: 5px solid var(--chip-color, var(--accent));
+  border-right: 5px solid var(--cat-color, transparent);
   background: rgba(var(--chip-rgb, 74, 120, 184), var(--chip-alpha));
 }
 .event-chip-time {
@@ -364,8 +365,8 @@ html, body {
   white-space: nowrap;
 }
 .legend-dot {
-  width: calc(var(--u) * 0.9);
-  height: calc(var(--u) * 0.9);
+  width: calc(var(--u) * 1.25);
+  height: calc(var(--u) * 1.25);
   flex: 0 0 auto;
 }
 
@@ -394,7 +395,8 @@ html, body {
   padding: var(--ag-pad) calc(var(--u) * 0.6);
   align-items: start;
   min-width: 0;
-  border-left: 3px solid var(--chip-color, var(--accent));
+  border-left: 5px solid var(--chip-color, var(--accent));
+  border-right: 5px solid var(--cat-color, transparent);
   background: rgba(var(--chip-rgb, 74, 120, 184), var(--agenda-alpha));
 }
 .agenda-time {

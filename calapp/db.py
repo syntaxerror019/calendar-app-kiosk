@@ -34,7 +34,8 @@ CREATE TABLE IF NOT EXISTS events (
     original_tz TEXT,
     status TEXT NOT NULL DEFAULT 'confirmed',
     url TEXT,
-    updated_at TEXT
+    updated_at TEXT,
+    categories TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_events_start ON events(start_utc);
@@ -74,6 +75,10 @@ class Database:
     def _init(self) -> None:
         with self._lock:
             self._conn.executescript(SCHEMA)
+            # migrate existing databases created before categories support
+            cols = {r["name"] for r in self._conn.execute("PRAGMA table_info(events)")}
+            if "categories" not in cols:
+                self._conn.execute("ALTER TABLE events ADD COLUMN categories TEXT")
             self._conn.commit()
 
     def close(self) -> None:
@@ -263,10 +268,10 @@ class Database:
             """
             INSERT INTO events (
                 id, source_id, calendar_id, uid, title, location, description,
-                start_utc, end_utc, all_day, original_tz, status, url, updated_at
+                start_utc, end_utc, all_day, original_tz, status, url, updated_at, categories
             ) VALUES (
                 :id, :source_id, :calendar_id, :uid, :title, :location, :description,
-                :start_utc, :end_utc, :all_day, :original_tz, :status, :url, :updated_at
+                :start_utc, :end_utc, :all_day, :original_tz, :status, :url, :updated_at, :categories
             )
             ON CONFLICT(id) DO UPDATE SET
                 source_id=excluded.source_id,
@@ -281,7 +286,8 @@ class Database:
                 original_tz=excluded.original_tz,
                 status=excluded.status,
                 url=excluded.url,
-                updated_at=excluded.updated_at
+                updated_at=excluded.updated_at,
+                categories=excluded.categories
             """,
             [self._event_row(e) for e in events],
         )
@@ -302,6 +308,7 @@ class Database:
             "status": e.get("status", "confirmed"),
             "url": e.get("url"),
             "updated_at": e.get("updated_at"),
+            "categories": e.get("categories"),
         }
 
     def events_in_range(self, start_utc: str, end_utc: str) -> list[dict[str, Any]]:

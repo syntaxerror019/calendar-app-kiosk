@@ -12,7 +12,7 @@
       "id": "personal-ics",
       "name": "Personal",
       "type": "ics",
-      "color": "#4f8cff",
+      "color": "#1d5fd6",
       "enabled": true,
       "url": "https://calendar.google.com/calendar/ical/your_calendar_id/public/basic.ics"
     },
@@ -20,7 +20,7 @@
       "id": "work-google",
       "name": "Work (Google)",
       "type": "google",
-      "color": "#34a853",
+      "color": "#168a3d",
       "enabled": false,
       "calendar_id": "primary",
       "client_id": "YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com",
