@@ -137,7 +137,7 @@
     document.body.dataset.mode = dark ? 'dark' : 'light';
   }
 
-  // OLED burn-in mitigation: shift the whole display by whole pixels every few minutes.
+  // Subtle pixel shift (burn-in mitigation on OLED; harmless on LCD).
   let oledShiftMinutes = null;
   let oledShiftTimer = null;
   function setupOledShift(minutes) {

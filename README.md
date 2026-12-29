@@ -47,7 +47,7 @@ See `config.example.json`. Key fields:
 - `host` / `port`: bind address for the web server
 - `display_timezone`: `"local"` or an IANA timezone like `"America/New_York"` (set explicitly so all sources display in one consistent timezone; `"local"` uses the host machine's timezone)
 - `display_mode`: `"auto"` (dark from 7 PM to 7 AM in `display_timezone`, light otherwise), `"dark"` (always dark), or `"light"` (always light). Switches automatically on the 60-second display refresh; no buttons or interaction.
-- `oled_shift_minutes`: gently shifts the whole display by 0–2 pixels on this interval to reduce static-image burn-in on OLED screens (default `15`; set `0` to disable).
+- `oled_shift_minutes`: gently shifts the whole display by 0–2 pixels on this interval (default `15`; set `0` to disable). Harmless on an LCD, and useful if you ever move the display to an OLED.
 - `category_colors`: optional map of ICS category name → hex color (e.g. `{"Kids": "#8b4fc9"}`) to control the right-edge category indicator. Without it, color words in the category name (`Purple Category`, `Red`, etc.) or a stable color per custom name are used.
 - `sync_interval_minutes`: poll interval per source
 - `sources[].timeout_seconds`: optional HTTP read timeout for ICS sources (default 45s; retries twice on timeout)
@@ -164,7 +164,11 @@ Enable console auto-login (`sudo raspi-config` → System Options → Boot / Aut
 And create `~/.xinitrc`:
 
 ```sh
-xset s off -dpms
+# Keep the LCD awake: disable screensaver, blanking, and DPMS power-off
+xset s off
+xset s noblank
+xset -dpms
+
 xsetroot -solid "#0d1014"
 matchbox-window-manager -use_titlebar no -use_cursor no &
 # wait until the local calendar backend is up
@@ -176,27 +180,25 @@ exec surf -F -K http://127.0.0.1:8080
 
 To check headroom after boot: `free -h` and `ps -eo rss,comm --sort=-rss | head`.
 
-### OLED burn-in prevention
+### Keeping the LCD from turning off
 
-This display runs 24/7 with mostly static elements, so a few precautions matter on an OLED panel:
+X11's screensaver/DPMS will blank an idle kiosk display after a few minutes. The three `xset` lines at the top of `~/.xinitrc` above prevent that on every boot:
 
-1. **Turn brightness down to the lowest comfortable level** — this is by far the biggest factor. On Pi DSI/touchscreen panels: `sudo sh -c 'echo 40 > /sys/class/backlight/rpi_backlight/brightness'` (range 10–255); on HDMI monitors use the monitor's own brightness/OSD setting.
-2. **Pixel shift is built in:** `oled_shift_minutes` (default `15`) moves the entire UI by 0–2 whole pixels through a 4-step pattern, so no text or border sits on the exact same pixels indefinitely. Integer shifts keep text crisp.
-3. **Avoid high brightness + high contrast:** the dark palette uses a soft charcoal background (`#13171c` / `#1b2027`) rather than pure black/white extremes, and auto dark/light switching at 7 AM / 7 PM changes the static pattern twice a day.
-4. **Blank the screen briefly on a schedule.** Add this to `~/.xinitrc` (before `exec surf ...`) to turn the panel fully off for 2 minutes every 6 hours, which discharges all pixels evenly:
+```sh
+xset s off
+xset s noblank
+xset -dpms
+```
 
-   ```sh
-   (while true; do
-     sleep 6h
-     xset dpms force off
-     sleep 2m
-     xset dpms force on
-   done) &
-   ```
+You can run the same commands over SSH to wake an already-blanked display without rebooting:
 
-   For a Raspberry Pi DSI display, use `vcgencmd display_power 0` / `vcgencmd display_power 1` instead of `xset dpms`. If your panel ignores DPMS, dimming it for a few minutes via the backlight is the next best thing.
+```sh
+DISPLAY=:0 xset s off
+DISPLAY=:0 xset s noblank
+DISPLAY=:0 xset -dpms
+```
 
-Check `config.example.json` for the new option.
+If the panel still goes dark, check your monitor's own power-saving/sleep setting (HDMI monitors often have an independent OSD timer) and any Pi display power management (`vcgencmd display_power 1` for DSI panels). Brightness is hardware/OSD-controlled: on Pi DSI panels, `sudo sh -c 'echo 40 > /sys/class/backlight/rpi_backlight/brightness'` (range 10–255); on HDMI monitors use the monitor's buttons.
 
 ## Notes / limitations
 
