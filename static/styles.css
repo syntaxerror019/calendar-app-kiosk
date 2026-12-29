@@ -18,7 +18,8 @@
   --day-num: #2a2a2a;
   --day-num-outside: #a0a09b;
   --chip-text: #111111;
-  --chip-time: #2b2b2b;
+  --chip-time: #3a6398;
+  --chip-sep: rgba(40, 60, 90, 0.22);
   --chip-alpha: 0.12;
   --agenda-time: #2a2a2a;
   --agenda-meta: #666;
@@ -84,7 +85,8 @@ body[data-mode="dark"] {
   --day-num: #d7dde5;
   --day-num-outside: #6c7682;
   --chip-text: #f3f6fa;
-  --chip-time: #ccd5e0;
+  --chip-time: #8fb8ec;
+  --chip-sep: rgba(190, 210, 240, 0.28);
   --chip-alpha: 0.20;
   --agenda-time: #d5dce5;
   --agenda-meta: #a1abb7;
@@ -288,9 +290,11 @@ html, body {
   font-size: var(--chip-font);
   line-height: 1.12;
   color: var(--chip-time);
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
+  padding-right: calc(var(--u) * 0.4);
   margin-right: calc(var(--u) * 0.35);
+  border-right: 1px solid var(--chip-sep);
   font-variant-numeric: tabular-nums;
 }
 .event-chip-title {
