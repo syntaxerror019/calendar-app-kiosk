@@ -11,6 +11,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "port": 8080,
     "display_timezone": "local",  # "local" or IANA name like "America/New_York"
     "display_mode": "auto",  # "auto" (dark 7pm-7am), "dark", or "light"
+    "oled_shift_minutes": 15,  # gently shift static pixels to reduce OLED burn-in (0 = off)
     "sync_interval_minutes": 10,
     "window_days_back": 45,
     "window_days_forward": 185,

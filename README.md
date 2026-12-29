@@ -47,6 +47,7 @@ See `config.example.json`. Key fields:
 - `host` / `port`: bind address for the web server
 - `display_timezone`: `"local"` or an IANA timezone like `"America/New_York"` (set explicitly so all sources display in one consistent timezone; `"local"` uses the host machine's timezone)
 - `display_mode`: `"auto"` (dark from 7 PM to 7 AM in `display_timezone`, light otherwise), `"dark"` (always dark), or `"light"` (always light). Switches automatically on the 60-second display refresh; no buttons or interaction.
+- `oled_shift_minutes`: gently shifts the whole display by 0–2 pixels on this interval to reduce static-image burn-in on OLED screens (default `15`; set `0` to disable).
 - `sync_interval_minutes`: poll interval per source
 - `sources[].timeout_seconds`: optional HTTP read timeout for ICS sources (default 45s; retries twice on timeout)
 - `window_days_back` / `window_days_forward`: how far to pull/expand events
@@ -173,6 +174,28 @@ exec surf -F -K http://127.0.0.1:8080
 `-F` starts fullscreen and `-K` enables kiosk mode (no keyboard shortcuts or right-click). The display refreshes itself every 60 seconds; to pick up frontend changes, restart `surf` or reboot. The backend has no external runtime dependencies and serves all fonts/images locally, so the screen needs no internet once synced.
 
 To check headroom after boot: `free -h` and `ps -eo rss,comm --sort=-rss | head`.
+
+### OLED burn-in prevention
+
+This display runs 24/7 with mostly static elements, so a few precautions matter on an OLED panel:
+
+1. **Turn brightness down to the lowest comfortable level** — this is by far the biggest factor. On Pi DSI/touchscreen panels: `sudo sh -c 'echo 40 > /sys/class/backlight/rpi_backlight/brightness'` (range 10–255); on HDMI monitors use the monitor's own brightness/OSD setting.
+2. **Pixel shift is built in:** `oled_shift_minutes` (default `15`) moves the entire UI by 0–2 whole pixels through a 4-step pattern, so no text or border sits on the exact same pixels indefinitely. Integer shifts keep text crisp.
+3. **Avoid high brightness + high contrast:** the dark palette uses a soft charcoal background (`#13171c` / `#1b2027`) rather than pure black/white extremes, and auto dark/light switching at 7 AM / 7 PM changes the static pattern twice a day.
+4. **Blank the screen briefly on a schedule.** Add this to `~/.xinitrc` (before `exec surf ...`) to turn the panel fully off for 2 minutes every 6 hours, which discharges all pixels evenly:
+
+   ```sh
+   (while true; do
+     sleep 6h
+     xset dpms force off
+     sleep 2m
+     xset dpms force on
+   done) &
+   ```
+
+   For a Raspberry Pi DSI display, use `vcgencmd display_power 0` / `vcgencmd display_power 1` instead of `xset dpms`. If your panel ignores DPMS, dimming it for a few minutes via the backlight is the next best thing.
+
+Check `config.example.json` for the new option.
 
 ## Notes / limitations
 

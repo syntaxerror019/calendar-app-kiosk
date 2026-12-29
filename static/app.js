@@ -137,6 +137,33 @@
     document.body.dataset.mode = dark ? 'dark' : 'light';
   }
 
+  // OLED burn-in mitigation: shift the whole display by whole pixels every few minutes.
+  let oledShiftMinutes = null;
+  let oledShiftTimer = null;
+  function setupOledShift(minutes) {
+    const mins = Number(minutes) || 0;
+    if (mins === oledShiftMinutes) return;
+    oledShiftMinutes = mins;
+    if (oledShiftTimer) {
+      clearInterval(oledShiftTimer);
+      oledShiftTimer = null;
+    }
+    const appEl = document.getElementById('app');
+    if (mins < 1 || !appEl) {
+      if (appEl) appEl.style.transform = '';
+      return;
+    }
+    const offsets = [[0, 0], [2, 0], [2, 2], [0, 2]];
+    let step = 0;
+    const apply = () => {
+      const [x, y] = offsets[step % offsets.length];
+      appEl.style.transform = `translate(${x}px, ${y}px)`;
+      step += 1;
+    };
+    apply();
+    oledShiftTimer = setInterval(apply, mins * 60 * 1000);
+  }
+
   async function api(path) {
     const res = await fetch(path, { headers: { 'Accept': 'application/json' }, cache: 'no-store' });
     const text = await res.text();
@@ -152,6 +179,7 @@
       state.status = s;
       if (s.today) state.today = s.today;
       if (typeof s.dark === 'boolean') applyMode(s.dark);
+      if (s.oled_shift_minutes !== undefined) setupOledShift(s.oled_shift_minutes);
       renderStatus();
     } catch (e) {
       els.statusLine.textContent = `Status unavailable`;

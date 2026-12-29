@@ -115,6 +115,7 @@ class Handler(BaseHTTPRequestHandler):
             "today": local_date_str(None, tz),
             "display_timezone": str(tz),
             "display_mode": self.server.config.get("display_mode", "auto"),
+            "oled_shift_minutes": int(self.server.config.get("oled_shift_minutes", 15)),
             "dark": self._is_dark(tz),
             "sources": sources,
         })
@@ -196,6 +197,7 @@ class Handler(BaseHTTPRequestHandler):
             "today": today,
             "display_timezone": str(tz),
             "display_mode": self.server.config.get("display_mode", "auto"),
+            "oled_shift_minutes": int(self.server.config.get("oled_shift_minutes", 15)),
             "dark": self._is_dark(tz),
             "days": days,
             "today_events": today_events,

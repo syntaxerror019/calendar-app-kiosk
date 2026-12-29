@@ -3,6 +3,7 @@
   "port": 8080,
   "display_timezone": "local",
   "display_mode": "auto",
+  "oled_shift_minutes": 15,
   "sync_interval_minutes": 10,
   "window_days_back": 45,
   "window_days_forward": 185,
