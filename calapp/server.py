@@ -148,7 +148,7 @@ class Handler(BaseHTTPRequestHandler):
         if month < 1 or month > 12:
             raise ValueError("month must be 1-12")
 
-        grid_start, grid_end = month_grid_bounds(year, month, week_start=0)  # Monday start
+        grid_start, grid_end = month_grid_bounds(year, month, week_start=6)  # Sunday start
         month_start, month_end = month_bounds(year, month)
         range_start_utc, range_end_utc = range_bounds_local(grid_start, grid_end, tz)
 

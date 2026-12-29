@@ -46,10 +46,10 @@ def month_bounds(year: int, month: int) -> tuple[date, date]:
     return start, end
 
 
-def month_grid_bounds(year: int, month: int, week_start: int = 0) -> tuple[date, date]:
+def month_grid_bounds(year: int, month: int, week_start: int = 6) -> tuple[date, date]:
     """Return (grid_start, grid_end_exclusive) covering the full month view.
-    week_start: 0=Monday, 6=Sunday (Python's weekday()/isoweekday convention mapped below).
-    We use Monday=0 to match ISO and common calendars; UI can choose.
+    week_start: 0=Monday, 6=Sunday (Python's weekday() convention, Monday=0..Sunday=6).
+    Defaults to Sunday to match the calendar header.
     """
     first, next_month = month_bounds(year, month)
     # weekday(): Monday=0..Sunday=6
