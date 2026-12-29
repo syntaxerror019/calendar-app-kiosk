@@ -56,11 +56,11 @@ CATEGORY_COLORS: list[tuple[str, str]] = [
     ("orange", "#d46a24"),
     ("yellow", "#c28d16"),
     ("gold", "#c28d16"),
-    ("green", "#168a3d"),
+    ("green", "#00b03a"),
     ("teal", "#1f8a8a"),
     ("cyan", "#238fa8"),
-    ("blue", "#1d5fd6"),
-    ("navy", "#1d5fd6"),
+    ("blue", "#0047ff"),
+    ("navy", "#0047ff"),
     ("brown", "#8a5a32"),
     ("grey", "#6e7785"),
     ("gray", "#6e7785"),
@@ -83,6 +83,12 @@ def category_color(names: list[str] | str | None, overrides: dict[str, str] | No
         key = name.strip().lower()
         if key in overrides:
             return overrides[key]
+        if key.startswith("#") and len(key) in (4, 7):
+            try:
+                int(key[1:], 16)
+                return key
+            except ValueError:
+                pass
     for name in names:
         key = name.lower()
         for word, color in CATEGORY_COLORS:
@@ -90,6 +96,25 @@ def category_color(names: list[str] | str | None, overrides: dict[str, str] | No
                 return color
     key = names[0].strip().lower()
     return FALLBACK_CATEGORY_PALETTE[sum(key.encode("utf-8")) % len(FALLBACK_CATEGORY_PALETTE)]
+
+
+def category_from_rules(
+    title: str | None,
+    description: str | None,
+    rules: dict[str, str] | None = None,
+) -> str | None:
+    """Optional keyword -> color rules for ICS feeds that strip categories/colors.
+
+    Matches case-insensitively against the event title and description, longest
+    keyword first, so tags like ``#purple`` or ``Kids`` can drive the right bar.
+    """
+    if not rules:
+        return None
+    haystack = ((title or "") + "\n" + (description or "")).lower()
+    for keyword in sorted(rules, key=len, reverse=True):
+        if keyword and keyword.lower() in haystack:
+            return rules[keyword]
+    return None
 
 
 def month_grid_bounds(year: int, month: int, week_start: int = 6) -> tuple[date, date]:

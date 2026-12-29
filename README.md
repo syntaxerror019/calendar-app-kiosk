@@ -49,6 +49,7 @@ See `config.example.json`. Key fields:
 - `display_mode`: `"auto"` (dark from 7 PM to 7 AM in `display_timezone`, light otherwise), `"dark"` (always dark), or `"light"` (always light). Switches automatically on the 60-second display refresh; no buttons or interaction.
 - `oled_shift_minutes`: gently shifts the whole display by 0–2 pixels on this interval (default `15`; set `0` to disable). Harmless on an LCD, and useful if you ever move the display to an OLED.
 - `category_colors`: optional map of ICS category name → hex color (e.g. `{"Kids": "#8b4fc9"}`) to control the right-edge category indicator. Without it, color words in the category name (`Purple Category`, `Red`, etc.) or a stable color per custom name are used.
+- `category_rules`: optional map of keyword → hex color matched against event titles/descriptions (e.g. `{"#purple": "#8b4fc9"}`) as a fallback for feeds that strip ICS categories/colors.
 - `sync_interval_minutes`: poll interval per source
 - `sources[].timeout_seconds`: optional HTTP read timeout for ICS sources (default 45s; retries twice on timeout)
 - `window_days_back` / `window_days_forward`: how far to pull/expand events
@@ -209,7 +210,12 @@ If the panel still goes dark, check your monitor's own power-saving/sleep settin
   ```
 - The app stores OAuth refresh tokens in `config.json` if you use `--write`; protect file permissions (`chmod 600 config.json`).
 - For best “it just works” on locked-down calendars, ICS is the lowest-friction option; Google/Outlook connectors are included for direct API sync.
-- Event left bar + tinted background show which **calendar source** the event came from (blue = Outlook, green = Google by default); a thin **right bar** shows the event's ICS **category/color label** when present (e.g. Outlook's "Purple Category"). Category names are read from `CATEGORIES` in the ICS feed; note that Outlook's published ICS shares category *names*, not the assigned color swatch, so color words in the name or `category_colors` in `config.json` determine the right-bar color.
+- Event left bar + tinted background show which **calendar source** the event came from (blue = Outlook, green = Google by default); a thin **right bar** shows an event's **category/color** when available.
+- **Why Outlook/Gmail colors often don't show up:** ICS (RFC 5545) has no standard color field, and both Outlook's published ICS link and Google's public/private ICS link omit event colors and labels entirely (Outlook's published feed also strips `CATEGORIES`, even if you set a purple category in Outlook). When a feed *does* include `CATEGORIES` or RFC 7986 `COLOR`, the right bar picks it up automatically. Otherwise, to color individual events without OAuth, add a tag to the event title/description (e.g. `#purple`) and map it in `config.json`:
+  ```json
+  "category_rules": { "#purple": "#8b4fc9", "#kids": "#d46a24" }
+  ```
+  To read native Outlook categories or Google event colors, you would need to switch that source to the OAuth connector (requires app credentials and OAuth setup).
 - Holiday watermark fonts in `static/fonts/` are open-source Google Fonts (SIL OFL 1.1); holiday artwork in `static/holiday-bg/` comes from Noto Emoji 2D PNGs (Apache 2.0). Both are bundled locally so the display needs no internet at render time.
 
 ## Development

@@ -368,6 +368,12 @@ def parse_categories(ve: dict[str, Any]) -> list[str]:
             name = normalize_ics_text(p)
             if name and name not in out:
                 out.append(name)
+    # RFC 7986 COLOR (CSS color name or #hex), used by some ICS producers
+    color = get_prop_value(ve, "COLOR")
+    if color:
+        name = normalize_ics_text(color)
+        if name and name not in out:
+            out.append(name)
     return out
 
 
